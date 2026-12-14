@@ -68,6 +68,24 @@ func TestRunReportsAFlagFailureOnce(t *testing.T) {
 	}
 }
 
+// TestRunRefusesTheVersionFlagAfterACommandWord pins that the root's version
+// flag is undefined after a command word, so both spellings exit ExitUsage.
+func TestRunRefusesTheVersionFlagAfterACommandWord(t *testing.T) {
+	version := buildinfo.Version(Version, Commit, Date, BuiltBy) + "\n"
+	for _, argv := range [][]string{{"hash", "-v"}, {"hash", "--version"}, {"install", "-v"}} {
+		code, stdout, stderr := runWithArgs(t, argv...)
+		if code != exitcode.ExitUsage {
+			t.Errorf("%q: run() = %d, want %d; stderr = %q", argv, code, exitcode.ExitUsage, stderr)
+		}
+		if !strings.Contains(stderr, "flag provided but not defined") {
+			t.Errorf("%q: stderr = %q, want an undefined flag", argv, stderr)
+		}
+		if stdout == version {
+			t.Errorf("%q: stdout = %q, want the help, not the version", argv, stdout)
+		}
+	}
+}
+
 // TestRunPrintsACapturedActionError pins that an error an action returns is
 // classified by exitcode.FromError and printed by run, once.
 func TestRunPrintsACapturedActionError(t *testing.T) {

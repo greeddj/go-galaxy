@@ -52,8 +52,8 @@ requirements file, and an extra word exits [`2`](exit-codes.md).
 - An unknown flag before any command word is reported against `install`'s
   flag set; after one, against that command's.
 - `explain` with no name or with two exits `2`.
-- `--version` and `-v` work only before a command word; after one,
-  `--version` exits `2` and `-v` is ignored.
+- `--version` and `-v` work only before a command word; after one, both
+  exit `2`.
 - `go-galaxy -h <command>` prints that command's help; a word naming no
   command exits `2` with `No help topic`.
 

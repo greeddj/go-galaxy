@@ -93,8 +93,7 @@ whose `Config` field it reads is under
 | --- | --- |
 | `--help` before a root flag with a bad or missing value | urfave, which prints the root help and exits 0 |
 | `-h <word>`, an undefined flag after `--help` included | urfave's help lookup |
-| `--version` after a command word | urfave: an undefined flag |
-| `-v` after a command word | `UseShortOptionHandling` finds the root flag |
+| `--version` or `-v` after a command word | urfave: an undefined flag, as the version flag is the root's own |
 | `explain` with no name or two | `explainArguments` |
 
 Every other result is under
