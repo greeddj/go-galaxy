@@ -2,6 +2,9 @@ package gitfetch
 
 import (
 	"context"
+	"crypto/mldsa"
+	"crypto/x509"
+	"encoding/pem"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -178,6 +181,51 @@ func TestSSHAuthKnownHostsSkipsUnparsableLines(t *testing.T) {
 	t.Setenv("SSH_KNOWN_HOSTS", garbage+string(os.PathListSeparator)+valid)
 	if _, err := sshAuthFor(u, cred); !errors.Is(err, helpers.ErrGitTransportFailed) || !strings.Contains(err.Error(), "known_hosts") {
 		t.Fatalf("sshAuthFor with a file of no usable line = %v, want ErrGitTransportFailed naming known_hosts", err)
+	}
+}
+
+// TestSSHAuthAcceptsMLDSAKeys pins that a bound ML-DSA key in PKCS #8 PEM
+// parses and that a known_hosts entry of each ML-DSA type is the host's only
+// host key algorithm.
+func TestSSHAuthAcceptsMLDSAKeys(t *testing.T) {
+	skipKnownHostsOffUnix(t)
+	t.Setenv("SSH_AUTH_SOCK", "")
+	u := gitsource.URL{Scheme: protocolSSH, User: "git", Host: "git.example.invalid", Path: "/acme/app.git"}
+	for _, tc := range []struct {
+		params mldsa.Parameters
+		algo   string
+	}{
+		{params: mldsa.MLDSA44(), algo: ssh.KeyAlgoMLDSA44},
+		{params: mldsa.MLDSA65(), algo: ssh.KeyAlgoMLDSA65},
+		{params: mldsa.MLDSA87(), algo: ssh.KeyAlgoMLDSA87},
+	} {
+		key, err := mldsa.GenerateKey(tc.params)
+		if err != nil {
+			t.Fatalf("%s: generate key: %v", tc.algo, err)
+		}
+		der, err := x509.MarshalPKCS8PrivateKey(key)
+		if err != nil {
+			t.Fatalf("%s: marshal key: %v", tc.algo, err)
+		}
+		pub, err := ssh.NewPublicKey(key.Public())
+		if err != nil {
+			t.Fatalf("%s: public key: %v", tc.algo, err)
+		}
+		t.Setenv("SSH_KNOWN_HOSTS", fakegit.WriteKnownHosts(t, "git.example.invalid:22", pub))
+
+		cred := gitsource.Credential{SSHKey: pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: der})}
+		auth, err := sshAuthFor(u, cred)
+		if err != nil {
+			t.Fatalf("%s: sshAuthFor = %v, want the key bound", tc.algo, err)
+		}
+		timed, ok := auth.(timedAuth)
+		keys, isKey := timed.AuthMethod.(publicKeys)
+		if !ok || !isKey {
+			t.Fatalf("%s: sshAuthFor returned %T, want the bound key", tc.algo, auth)
+		}
+		if got := keys.HostKeyAlgorithms; len(got) != 1 || got[0] != tc.algo {
+			t.Errorf("%s: host key algorithms = %v, want [%s]", tc.algo, got, tc.algo)
+		}
 	}
 }
 

@@ -438,7 +438,8 @@ refused. No secret is printed or stored, and no flag takes one
 Entries are spelled under [Collections](requirements.md#collections) and
 [Roles](requirements.md#roles).
 
-An ssh key and an ssh host key must be Ed25519, ECDSA or RSA. A bound DSA key
+An ssh key and an ssh host key must be Ed25519, ECDSA, RSA or ML-DSA. Bind an
+ML-DSA key as a PKCS #8 PEM file that holds only its seed. A bound DSA key
 exits `2`, and a host with only a DSA host key exits `4`. A `known_hosts`
 line that does not parse is skipped. A listed file with no line that parses
 exits `4`.
