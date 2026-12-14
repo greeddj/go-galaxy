@@ -184,37 +184,25 @@ func TestSSHAuthKnownHostsSkipsUnparsableLines(t *testing.T) {
 	}
 }
 
-// TestSSHAuthAcceptsMLDSAKeys pins that a bound ML-DSA key in PKCS #8 PEM
-// parses and that a known_hosts entry of each ML-DSA type is the host's only
-// host key algorithm.
+// TestSSHAuthAcceptsMLDSAKeys pins that a bound ML-DSA key in PKCS #8 PEM, or
+// an ML-DSA-44 and Ed25519 composite in OpenSSH PEM, parses, and that a
+// known_hosts entry of its type is the host's only host key algorithm.
 func TestSSHAuthAcceptsMLDSAKeys(t *testing.T) {
 	skipKnownHostsOffUnix(t)
 	t.Setenv("SSH_AUTH_SOCK", "")
 	u := gitsource.URL{Scheme: protocolSSH, User: "git", Host: "git.example.invalid", Path: "/acme/app.git"}
 	for _, tc := range []struct {
-		params mldsa.Parameters
-		algo   string
+		key  func(*testing.T) ([]byte, ssh.PublicKey)
+		algo string
 	}{
-		{params: mldsa.MLDSA44(), algo: ssh.KeyAlgoMLDSA44},
-		{params: mldsa.MLDSA65(), algo: ssh.KeyAlgoMLDSA65},
-		{params: mldsa.MLDSA87(), algo: ssh.KeyAlgoMLDSA87},
+		{key: mldsaPKCS8Key(mldsa.MLDSA44()), algo: ssh.KeyAlgoMLDSA44},
+		{key: mldsaPKCS8Key(mldsa.MLDSA65()), algo: ssh.KeyAlgoMLDSA65},
+		{key: mldsaPKCS8Key(mldsa.MLDSA87()), algo: ssh.KeyAlgoMLDSA87},
+		{key: compositeOpenSSHKey, algo: ssh.KeyAlgoMLDSA44Ed25519},
 	} {
-		key, err := mldsa.GenerateKey(tc.params)
-		if err != nil {
-			t.Fatalf("%s: generate key: %v", tc.algo, err)
-		}
-		der, err := x509.MarshalPKCS8PrivateKey(key)
-		if err != nil {
-			t.Fatalf("%s: marshal key: %v", tc.algo, err)
-		}
-		pub, err := ssh.NewPublicKey(key.Public())
-		if err != nil {
-			t.Fatalf("%s: public key: %v", tc.algo, err)
-		}
+		pemKey, pub := tc.key(t)
 		t.Setenv("SSH_KNOWN_HOSTS", fakegit.WriteKnownHosts(t, "git.example.invalid:22", pub))
-
-		cred := gitsource.Credential{SSHKey: pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: der})}
-		auth, err := sshAuthFor(u, cred)
+		auth, err := sshAuthFor(u, gitsource.Credential{SSHKey: pemKey})
 		if err != nil {
 			t.Fatalf("%s: sshAuthFor = %v, want the key bound", tc.algo, err)
 		}
@@ -227,6 +215,46 @@ func TestSSHAuthAcceptsMLDSAKeys(t *testing.T) {
 			t.Errorf("%s: host key algorithms = %v, want [%s]", tc.algo, got, tc.algo)
 		}
 	}
+}
+
+// mldsaPKCS8Key returns a generator of a params key in PKCS #8 PEM, the one
+// form an ML-DSA private key parses in, with its public key.
+func mldsaPKCS8Key(params mldsa.Parameters) func(*testing.T) ([]byte, ssh.PublicKey) {
+	return func(t *testing.T) ([]byte, ssh.PublicKey) {
+		t.Helper()
+		key, err := mldsa.GenerateKey(params)
+		if err != nil {
+			t.Fatalf("generate ML-DSA key: %v", err)
+		}
+		der, err := x509.MarshalPKCS8PrivateKey(key)
+		if err != nil {
+			t.Fatalf("marshal ML-DSA key: %v", err)
+		}
+		pub, err := ssh.NewPublicKey(key.Public())
+		if err != nil {
+			t.Fatalf("ML-DSA public key: %v", err)
+		}
+		return pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: der}), pub
+	}
+}
+
+// compositeOpenSSHKey returns an ssh-mldsa44-ed25519 key in OpenSSH PEM with
+// its public key.
+func compositeOpenSSHKey(t *testing.T) ([]byte, ssh.PublicKey) {
+	t.Helper()
+	key, err := ssh.GenerateCompositeKey(ssh.KeyAlgoMLDSA44Ed25519)
+	if err != nil {
+		t.Fatalf("generate composite key: %v", err)
+	}
+	block, err := ssh.MarshalPrivateKey(key, "")
+	if err != nil {
+		t.Fatalf("marshal composite key: %v", err)
+	}
+	signer, err := ssh.NewSignerFromKey(key)
+	if err != nil {
+		t.Fatalf("composite signer: %v", err)
+	}
+	return pem.EncodeToMemory(block), signer.PublicKey()
 }
 
 // TestAcquireReportsAnUnusableTempDir pins that a temp dir the object store

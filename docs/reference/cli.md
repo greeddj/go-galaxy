@@ -54,8 +54,9 @@ requirements file, and an extra word exits [`2`](exit-codes.md).
 - `explain` with no name or with two exits `2`.
 - `--version` and `-v` work only before a command word; after one, both
   exit `2`.
-- `go-galaxy -h <command>` prints that command's help; a word naming no
-  command exits `2` with `No help topic`.
+- `go-galaxy -h <command>` prints that command's help. After `-h` or
+  `--help`, a word that names no command and an unknown flag are ignored,
+  and the help exits `0`.
 
 </details>
 
@@ -202,6 +203,10 @@ A flag outranks its variables, listed here in precedence order, and the files
 come after: [Where a setting comes
 from](configuration.md#where-a-setting-comes-from). A `[section] key` is
 `ansible.cfg`'s; a bare key sits in `galaxy.toml`'s `[tool.go-galaxy]` table.
+
+An on-off flag, a global one included, takes no value or a value after `=`,
+such as `--offline=true` or `--offline=false`. An empty value, as in
+`--offline=`, exits `2`.
 
 | Group | `install` | `warm` | `lock` | `outdated` | `cleanup` | `hash`, `tree`, `explain` | `migrate` |
 | --- | --- | --- | --- | --- | --- | --- | --- |

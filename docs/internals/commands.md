@@ -92,7 +92,7 @@ whose `Config` field it reads is under
 | Case | Decided by |
 | --- | --- |
 | `--help` before a root flag with a bad or missing value | urfave, which prints the root help and exits 0 |
-| `-h <word>`, an undefined flag after `--help` included | urfave's help lookup |
+| `-h <word>` | urfave's help lookup: a command word gives that command's help, any other word or an undefined flag is ignored |
 | `--version` or `-v` after a command word | urfave: an undefined flag, as the version flag is the root's own |
 | `explain` with no name or two | `explainArguments` |
 

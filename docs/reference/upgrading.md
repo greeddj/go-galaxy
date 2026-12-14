@@ -5,6 +5,30 @@ go-galaxy release. One rule holds at every upgrade. Every job and machine that
 shares a cache or a lockfile runs the same release, since an older binary
 refuses what a newer one writes ([Pin one release](../guides/ci.md#pin-one-release)).
 
+## From v1.6.x
+
+Start here from v1.6.0. From an older release, follow
+[From v1.5.x](#from-v15x) first.
+
+The table below lists every change since v1.6.0 that can break a job or change
+its result, except an input that used to be refused and is now accepted.
+
+### Exit codes that changed
+
+Update any CI step that branches on the old code for these cases
+([Using exit codes in CI](exit-codes.md#using-exit-codes-in-ci)).
+
+| Situation | Was | Now |
+| --- | --- | --- |
+| An on-off flag with an empty value after `=`, such as `--quiet=`, `-q=` or `--offline=` | `0`, the flag on | `2`, `invalid value "" for flag` |
+| `--version=false` before a command word | `0`, the version printed | The code of the command that runs: `install` when no command word follows |
+
+What to do about a new code:
+
+- `2` for an empty value: remove the `=`, or write `=true`
+  ([Options](cli.md#options)).
+- `--version=false`: write `--version` to print the version.
+
 ## From v1.5.x
 
 Start here from v1.5.0. From an older release, follow
