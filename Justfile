@@ -9,7 +9,7 @@ LDFLAGS := "-s -w" \
   + " -X main.Date=" + DATE \
   + " -X main.BuiltBy=just"
 
-GOLANGCI_LINT_VERSION := "v2.15.0"
+GOLANGCI_LINT_VERSION := "v2.16.0"
 ZENSICAL_VERSION := "0.1.1"
 BENCH_LDFLAGS := "-s -w"
 

@@ -1844,6 +1844,7 @@ func TestRemoveUnusedAbortsOnRemoveAllError(t *testing.T) {
 		t.Fatalf("failed to chmod namespace dir read-only: %v", err)
 	}
 	t.Cleanup(func() {
+		//nolint:gosec // G302: helpers.DirMod is a directory mode.
 		if err := os.Chmod(namespaceDir, helpers.DirMod); err != nil {
 			t.Errorf("failed to restore namespace dir perms: %v", err)
 		}
@@ -1875,7 +1876,6 @@ func TestRemoveInstalledRemovesInfoDir(t *testing.T) {
 	// Hardened extraction leaves installed files read-only; removal must not
 	// depend on the file's own mode.
 	manifestPath := filepath.Join(installDir, "MANIFEST.json")
-	//nolint:gosec // read-only (not writable) is exactly the fixture this test needs, not a leak risk.
 	if err := os.Chmod(manifestPath, 0o444); err != nil {
 		t.Fatalf("failed to chmod MANIFEST.json read-only: %v", err)
 	}
@@ -1887,7 +1887,6 @@ func TestRemoveInstalledRemovesInfoDir(t *testing.T) {
 	// .info sidecar content is never CAS-backed, but removeInfoDir must be
 	// equally indifferent to a read-only file underneath it.
 	infoFile := filepath.Join(infoDir, "marker", "GALAXY.yml")
-	//nolint:gosec // read-only (not writable) is exactly the fixture this test needs, not a leak risk.
 	if err := os.WriteFile(infoFile, []byte("collection_info: {}\n"), 0o444); err != nil {
 		t.Fatalf("failed to write read-only .info file: %v", err)
 	}
@@ -2133,6 +2132,7 @@ func TestScanAbortsOnUnreadableCollectionDir(t *testing.T) {
 		if restored {
 			return
 		}
+		//nolint:gosec // G302: helpers.DirMod is a directory mode.
 		if err := os.Chmod(installDir, helpers.DirMod); err != nil {
 			t.Errorf("failed to restore collection dir perms: %v", err)
 		}
@@ -2195,6 +2195,7 @@ func TestDryRunReportsSweepPlanError(t *testing.T) {
 		t.Fatalf("failed to chmod extracted root unreadable: %v", err)
 	}
 	t.Cleanup(func() {
+		//nolint:gosec // G302: helpers.DirMod is a directory mode.
 		if err := os.Chmod(extractedRoot, helpers.DirMod); err != nil {
 			t.Errorf("failed to restore extracted root perms: %v", err)
 		}
@@ -2477,6 +2478,7 @@ func TestScanAbortsOnUnreadableWorkspaceRoot(t *testing.T) {
 		if restored {
 			return
 		}
+		//nolint:gosec // G302: helpers.DirMod is a directory mode.
 		if err := os.Chmod(acDir, helpers.DirMod); err != nil {
 			t.Errorf("failed to restore ansible_collections perms: %v", err)
 		}
@@ -3633,6 +3635,7 @@ func TestScanNamespaceDirAbortsOnUnreadableNamespaceDir(t *testing.T) {
 		if restored {
 			return
 		}
+		//nolint:gosec // G302: helpers.DirMod is a directory mode.
 		if err := os.Chmod(nsDir, helpers.DirMod); err != nil {
 			t.Errorf("failed to restore namespace dir perms: %v", err)
 		}

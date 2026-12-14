@@ -217,7 +217,7 @@ func TestRoleForeignDirectoryIsRefused(t *testing.T) {
 	f := newRoleFixture(t)
 	f.writeRequirements(t, "roles:\n  - src: git+"+roleBaseURL+"\n    name: base\n")
 	foreign := filepath.Join(f.rolePath("base"), "tasks")
-	if err := os.MkdirAll(foreign, 0o755); err != nil { //nolint:gosec // test directory
+	if err := os.MkdirAll(foreign, 0o755); err != nil {
 		t.Fatalf("mkdir: %v", err)
 	}
 	if err := os.WriteFile(filepath.Join(foreign, "main.yml"), []byte("- debug: msg=mine\n"), 0o600); err != nil {
@@ -231,7 +231,7 @@ func TestRoleForeignDirectoryIsRefused(t *testing.T) {
 
 	// The same directory with ansible-galaxy's record is a Galaxy-installed
 	// role, and is replaced.
-	if err := os.MkdirAll(filepath.Join(f.rolePath("base"), "meta"), 0o755); err != nil { //nolint:gosec // test directory
+	if err := os.MkdirAll(filepath.Join(f.rolePath("base"), "meta"), 0o755); err != nil {
 		t.Fatalf("mkdir: %v", err)
 	}
 	info := filepath.Join(f.rolePath("base"), "meta", ".galaxy_install_info")
@@ -751,7 +751,7 @@ func TestRoleCleanup(t *testing.T) {
 		"  - src: git+"+roleBaseURL+"\n    version: v1.0.0\n    name: pinned\n")
 	f.mustInstall(t)
 	foreign := filepath.Join(f.rolesPath, "handwritten", "tasks")
-	if err := os.MkdirAll(foreign, 0o755); err != nil { //nolint:gosec // test directory
+	if err := os.MkdirAll(foreign, 0o755); err != nil {
 		t.Fatalf("mkdir: %v", err)
 	}
 	pinnedLocator := gitsource.Locator{URL: roleBaseURL, Commit: fakeCommit("role-base-1")}.String()

@@ -294,13 +294,17 @@ func newHighestVersionServer(t *testing.T, highest string) *httptest.Server {
 				"versions_url":    srv.URL + "/api/v3/collections/acme/widgets/versions/",
 				"highest_version": map[string]any{"href": "", "version": highest},
 			}
-			_ = json.NewEncoder(w).Encode(root)
+			if err := json.NewEncoder(w).Encode(root); err != nil {
+				t.Errorf("encoding the collection root: %v", err)
+			}
 		case "/api/v3/collections/acme/widgets/versions/":
 			payload := map[string]any{
 				"meta": map[string]any{"count": 1},
 				"data": []map[string]any{{"version": testVersion100, "href": srv.URL + "/api/v3/collections/acme/widgets/versions/1.0.0/"}},
 			}
-			_ = json.NewEncoder(w).Encode(payload)
+			if err := json.NewEncoder(w).Encode(payload); err != nil {
+				t.Errorf("encoding the versions page: %v", err)
+			}
 		default:
 			w.WriteHeader(http.StatusNotFound)
 		}

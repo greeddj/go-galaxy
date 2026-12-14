@@ -329,6 +329,7 @@ func TestSaveDoesNotClobberOnFailure(t *testing.T) {
 		t.Fatalf("Chmod dir: %v", err)
 	}
 	defer func() {
+		//nolint:gosec // G302: helpers.DirMod is a directory mode.
 		if err := os.Chmod(dir, helpers.DirMod); err != nil {
 			t.Fatalf("restore dir mode: %v", err)
 		}

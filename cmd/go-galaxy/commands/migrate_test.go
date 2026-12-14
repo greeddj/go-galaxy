@@ -264,6 +264,7 @@ func plantInReadOnlyDir(t *testing.T, dir string) {
 		t.Fatalf("chmod: %v", err)
 	}
 	t.Cleanup(func() {
+		//nolint:gosec // G302: helpers.DirMod is a directory mode.
 		if err := os.Chmod(dir, helpers.DirMod); err != nil {
 			t.Errorf("restore dir mode: %v", err)
 		}

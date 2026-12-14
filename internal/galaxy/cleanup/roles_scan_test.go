@@ -258,6 +258,7 @@ func TestRemoveRoleToleratesAVanishedRolesPath(t *testing.T) {
 		t.Fatalf("chmod %s: %v", rolesPath, err)
 	}
 	t.Cleanup(func() {
+		//nolint:gosec // G302: helpers.DirMod is a directory mode.
 		if err := os.Chmod(rolesPath, helpers.DirMod); err != nil {
 			t.Errorf("failed to restore %s perms: %v", rolesPath, err)
 		}

@@ -277,6 +277,7 @@ func TestCacheSweepsReportAFileTheyCannotRemove(t *testing.T) {
 	if err := os.Chmod(dir, 0o555); err != nil {
 		t.Fatalf("Chmod: %v", err)
 	}
+	//nolint:gosec // G302: helpers.DirMod is a directory mode.
 	t.Cleanup(func() { _ = os.Chmod(dir, helpers.DirMod) })
 	if err := os.WriteFile(filepath.Join(dir, "probe"), nil, helpers.FileMod); err == nil {
 		t.Skip("this process can write to a 0o555 directory (running as root?)")

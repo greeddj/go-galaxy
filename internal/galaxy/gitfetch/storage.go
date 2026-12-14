@@ -44,6 +44,7 @@ func newObjectStore(tempDir string, maxBytes int64) (*objectStore, error) {
 	if err != nil {
 		return nil, fmt.Errorf("%w: creating git object storage: %w", helpers.ErrGitTransportFailed, err)
 	}
+	//nolint:gosec // G302: storageDirPerm is a directory mode, owner-only.
 	if err := os.Chmod(dir, storageDirPerm); err != nil {
 		_ = os.RemoveAll(dir)
 		return nil, fmt.Errorf("%w: securing git object storage: %w", helpers.ErrGitTransportFailed, err)

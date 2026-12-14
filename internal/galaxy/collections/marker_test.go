@@ -275,6 +275,7 @@ func testCheckExtractMarkerScanFailed(t *testing.T) {
 	// Restored before t.TempDir's own cleanup runs, which needs to list (and
 	// remove) installPath itself.
 	t.Cleanup(func() {
+		//nolint:gosec // G302: helpers.DirMod is a directory mode.
 		if err := os.Chmod(installPath, helpers.DirMod); err != nil {
 			t.Errorf("restore installPath perms: %v", err)
 		}

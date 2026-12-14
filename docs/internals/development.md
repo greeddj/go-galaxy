@@ -143,6 +143,10 @@ tests, three more rules keep an import or a call in one place:
   reorders your copy's fields, and the copy stops being the dependency's type.
   Grow such a slice through a generic helper that appends a zero element, as
   fakegalaxy's `appendRow` does.
+- gosec judges a permission against the modes go-galaxy creates on purpose,
+  `helpers.DirMod` (0755) and `helpers.FileMod` (0644): G301 at 0755, G302
+  and G306 at 0644. G302 also judges `os.Chmod` of a directory, so such a
+  call carries a `//nolint:gosec` that names the directory mode.
 - A `//nolint` carries its reason by convention. `nolintlint` does not require
   one.
 

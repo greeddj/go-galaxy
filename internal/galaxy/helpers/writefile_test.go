@@ -383,6 +383,7 @@ func TestWriteFileAtomicReportsAnUnwritableDirectory(t *testing.T) {
 	if err := os.Chmod(dir, 0o555); err != nil {
 		t.Fatalf("Chmod: %v", err)
 	}
+	//nolint:gosec // G302: DirMod is a directory mode.
 	t.Cleanup(func() { _ = os.Chmod(dir, DirMod) })
 	probe := filepath.Join(dir, "probe")
 	if err := os.WriteFile(probe, nil, FileMod); err == nil {

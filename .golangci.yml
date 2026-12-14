@@ -70,6 +70,13 @@ linters:
         - pattern: ^tar\.NewWriter$
           pkg: ^archive/tar$
           msg: only internal/galaxy/treearchive writes tar archives
+    # helpers.DirMod and helpers.FileMod: installs stay readable to whoever runs
+    # ansible. G302 also judges os.Chmod of a directory, so that takes a nolint.
+    gosec:
+      config:
+        G301: "0755"
+        G302: "0644"
+        G306: "0644"
     goconst:
       exclude-types:
         - Call

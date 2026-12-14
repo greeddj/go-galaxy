@@ -245,6 +245,7 @@ func clearCacheFixture(t *testing.T, readOnly bool) (string, *config.Config) {
 			t.Fatalf("chmod cacheDir read-only: %v", err)
 		}
 		t.Cleanup(func() {
+			//nolint:gosec // G302: helpers.DirMod is a directory mode.
 			if err := os.Chmod(cacheDir, helpers.DirMod); err != nil {
 				t.Errorf("restore cacheDir perms: %v", err)
 			}

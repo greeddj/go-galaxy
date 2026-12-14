@@ -490,6 +490,7 @@ func TestWriteGalaxyInstallInfoIntoReadOnlyMeta(t *testing.T) {
 	if err := os.Chmod(meta, 0o555); err != nil {
 		t.Fatalf("chmod meta: %v", err)
 	}
+	//nolint:gosec // G302: helpers.DirMod is a directory mode.
 	t.Cleanup(func() { _ = os.Chmod(meta, helpers.DirMod) })
 	if err := writeGalaxyInstallInfo(target, refetchRef, installInfoNow()); !errors.Is(err, fs.ErrPermission) {
 		t.Fatalf("writeGalaxyInstallInfo() error = %v, want fs.ErrPermission", err)

@@ -396,6 +396,7 @@ func TestWriteGalaxyInfoIfPresentPrintsOnOrdinaryFailure(t *testing.T) {
 	// Restored before t.TempDir's own cleanup runs, which needs to remove
 	// ansible_collections itself.
 	t.Cleanup(func() {
+		//nolint:gosec // G302: helpers.DirMod is a directory mode.
 		if err := os.Chmod(collectionsDir, helpers.DirMod); err != nil {
 			t.Errorf("restore ansible_collections perms: %v", err)
 		}

@@ -388,6 +388,7 @@ func TestRecordKeepsAnEarlierFileStatCannotJudge(t *testing.T) {
 	if err := os.Chmod(sealed, 0o000); err != nil {
 		t.Fatalf("chmod %s: %v", sealed, err)
 	}
+	//nolint:gosec // G302: helpers.DirMod is a directory mode.
 	t.Cleanup(func() { _ = os.Chmod(sealed, helpers.DirMod) })
 	if _, err := os.Stat(hidden); !errors.Is(err, os.ErrPermission) {
 		t.Fatalf("Stat(%s) = %v, want a permission error for the fixture to mean anything", hidden, err)
@@ -709,6 +710,7 @@ func TestSaveProjectRegistryReportsWhereItCannotWrite(t *testing.T) {
 	if err := os.Chmod(locked, 0o555); err != nil {
 		t.Fatalf("Chmod: %v", err)
 	}
+	//nolint:gosec // G302: helpers.DirMod is a directory mode.
 	t.Cleanup(func() { _ = os.Chmod(locked, helpers.DirMod) })
 	if err := os.WriteFile(filepath.Join(locked, "probe"), nil, helpers.FileMod); err == nil {
 		t.Skip("this process can write to a 0o555 directory (running as root?)")

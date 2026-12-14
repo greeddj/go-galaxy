@@ -337,6 +337,7 @@ func TestStoreSweepPlanPropagatesRealReadDirError(t *testing.T) {
 		t.Fatalf("failed to chmod store root unreadable: %v", err)
 	}
 	t.Cleanup(func() {
+		//nolint:gosec // G302: helpers.DirMod is a directory mode.
 		if err := os.Chmod(store.Root(), helpers.DirMod); err != nil {
 			t.Errorf("failed to restore store root perms: %v", err)
 		}
@@ -779,7 +780,6 @@ func TestMaterializeCopyFallback(t *testing.T) {
 	const casPerm = os.FileMode(0o444)
 	const payload = "payload"
 	src := filepath.Join(dir, "src.txt")
-	//nolint:gosec // test fixture; the permissive create mode is immediately narrowed by the Chmod below.
 	if err := os.WriteFile(src, []byte(payload), 0o644); err != nil {
 		t.Fatalf("write src: %v", err)
 	}
@@ -806,7 +806,6 @@ func TestLegacyReadyMarkerForcesRebuild(t *testing.T) {
 	if err := os.MkdirAll(final, helpers.DirMod); err != nil {
 		t.Fatalf("mkdir legacy final: %v", err)
 	}
-	//nolint:gosec // test fixture: the legacy tree's writable file is the exact condition under test, not a leak risk.
 	if err := os.WriteFile(filepath.Join(final, "foo.txt"), []byte(helloFileContent), 0o644); err != nil {
 		t.Fatalf("write legacy file: %v", err)
 	}
@@ -1089,7 +1088,6 @@ func TestNewFilesCanStillBeCreatedInInstallTree(t *testing.T) {
 		t.Fatalf("mkdir __pycache__ in hardened install tree: %v", err)
 	}
 	newFile := filepath.Join(newDir, "module.cpython-312.pyc")
-	//nolint:gosec // test fixture; an ordinary writable mode is exactly what a real __pycache__ write would use.
 	if err := os.WriteFile(newFile, []byte("compiled"), 0o644); err != nil {
 		t.Fatalf("write new file in hardened install tree: %v", err)
 	}
