@@ -104,6 +104,9 @@ repo = "fontawesome/brands/github"
 icon = "fontawesome/brands/github"
 link = "https://github.com/greeddj/go-galaxy"
 
+[project.plugins.meta-descriptions]
+trim = true
+
 [project.markdown_extensions]
 abbr = {}
 admonition = {}

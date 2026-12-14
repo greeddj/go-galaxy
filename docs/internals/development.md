@@ -231,6 +231,9 @@ packet-bearing fixture needs a `gatedFixtures` row and restated
   A page in one section links another as `../<section>/page.md`.
 - A release archive ships the binary and `LICENSE` only, so no page or image
   under `docs/` has to be listed in `.goreleaser.yml`.
+- The `meta-descriptions` plugin makes a page's first paragraph its meta
+  description: one line, cut at 160 characters on a word boundary. State the
+  point of the page in that paragraph. `index.md` takes `site_description`.
 - The build writes `site/` and `.cache/`, both git-ignored.
 
 The pages follow a few rules:
