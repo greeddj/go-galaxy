@@ -7,10 +7,10 @@ require (
 	github.com/Masterminds/semver/v3 v3.5.0
 	github.com/ProtonMail/go-crypto v1.5.2
 	github.com/go-git/go-billy/v5 v5.9.2
-	github.com/go-git/go-git/v5 v5.19.4
+	github.com/go-git/go-git/v5 v5.19.5
 	github.com/klauspost/pgzip v1.3.1
 	github.com/psvmcc/hub v0.0.13
-	github.com/urfave/cli/v3 v3.15.2
+	github.com/urfave/cli/v3 v3.16.2
 	go.etcd.io/bbolt v1.5.1
 	go.yaml.in/yaml/v3 v3.0.6
 	golang.org/x/crypto v0.62.0
